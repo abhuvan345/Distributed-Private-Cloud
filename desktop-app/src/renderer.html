@@ -1,0 +1,211 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VaultMesh Lab Desktop</title>
+    <style>
+      body {
+        margin: 0;
+        font-family:
+          Segoe UI,
+          sans-serif;
+        background: #0a1020;
+        color: #e5ecff;
+      }
+      .container {
+        max-width: 960px;
+        margin: 24px auto;
+        padding: 20px;
+      }
+      .card {
+        background: #111a2d;
+        border: 1px solid #2b3d65;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        margin-bottom: 6px;
+        color: #9eb0dd;
+      }
+      input {
+        width: 100%;
+        padding: 10px;
+        background: #081021;
+        border: 1px solid #364f80;
+        color: #e5ecff;
+        border-radius: 8px;
+      }
+      button {
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin: 6px 8px 6px 0;
+        background: #0f66ff;
+        color: white;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: #345089;
+      }
+      .status {
+        margin-top: 10px;
+        font-size: 14px;
+      }
+      pre {
+        background: #071227;
+        color: #c7d5ff;
+        border: 1px solid #2b3d65;
+        border-radius: 10px;
+        padding: 12px;
+        height: 280px;
+        overflow: auto;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>VaultMesh Lab Desktop</h1>
+      <div class="card">
+        <div class="row">
+          <div>
+            <label>Repository Root</label>
+            <input id="repoRoot" value="" />
+          </div>
+          <div>
+            <label>Master Host IP</label>
+            <input id="masterHostIp" value="localhost" />
+          </div>
+          <div>
+            <label>Project Name</label>
+            <input id="projectName" value="LabExternalProject" />
+          </div>
+          <div>
+            <label>Join Code (for worker start)</label>
+            <input id="joinCode" value="" />
+          </div>
+          <div>
+            <label>Worker Node Name</label>
+            <input id="nodeName" value="node-lab-01" />
+          </div>
+          <div>
+            <label>Worker Node Port</label>
+            <input id="nodePort" value="9010" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <button id="profileMaster">One-Click Master Profile</button>
+        <button id="profileWorker">One-Click Worker Profile</button>
+        <button id="nodejsHelper" class="secondary">
+          Node.js Setup Helper
+        </button>
+        <button id="checkPrereqs" class="secondary">
+          Install / Check Dependencies
+        </button>
+        <button id="startMaster">Start Master Stack</button>
+        <button id="bootstrap">Bootstrap Project + Join Code</button>
+        <button id="bootstrapExport" class="secondary">
+          Bootstrap + Export JSON
+        </button>
+        <button id="startWorker">Start Worker Node</button>
+        <button id="health" class="secondary">Health Check</button>
+        <button id="stopMaster" class="secondary">Stop Master Stack</button>
+        <button id="refreshLogs" class="secondary">Refresh Logs</button>
+        <div class="status" id="status">Ready</div>
+      </div>
+
+      <div class="card">
+        <h3>Logs</h3>
+        <pre id="logs"></pre>
+      </div>
+    </div>
+
+    <script>
+      const fields = {
+        repoRoot: document.getElementById("repoRoot"),
+        masterHostIp: document.getElementById("masterHostIp"),
+        projectName: document.getElementById("projectName"),
+        joinCode: document.getElementById("joinCode"),
+        nodeName: document.getElementById("nodeName"),
+        nodePort: document.getElementById("nodePort"),
+      };
+      const statusEl = document.getElementById("status");
+      const logsEl = document.getElementById("logs");
+
+      fields.repoRoot.value = window.vaultMesh.defaultRepoRoot;
+
+      function payload() {
+        return {
+          repoRoot: fields.repoRoot.value,
+          masterHostIp: fields.masterHostIp.value,
+          projectName: fields.projectName.value,
+          joinCode: fields.joinCode.value,
+          nodeName: fields.nodeName.value,
+          nodePort: Number(fields.nodePort.value),
+        };
+      }
+
+      async function run(action) {
+        statusEl.textContent = `Running: ${action} ...`;
+        const result = await window.vaultMesh.runAction(action, payload());
+        statusEl.textContent = result.ok
+          ? `OK: ${result.message}`
+          : `ERROR: ${result.message}`;
+        await refreshLogs();
+      }
+
+      async function refreshLogs() {
+        const result = await window.vaultMesh.getLogs();
+        if (result.ok) {
+          logsEl.textContent = result.logs || "(no logs yet)";
+        }
+      }
+
+      document.getElementById("checkPrereqs").onclick = async () => {
+        statusEl.textContent = "Installing/checking dependencies...";
+        const result = await window.vaultMesh.checkPrereqs();
+        statusEl.textContent = result.ok
+          ? `OK: ${result.message}`
+          : `ERROR: ${result.message}`;
+        await refreshLogs();
+      };
+
+      document.getElementById("nodejsHelper").onclick = async () => {
+        statusEl.textContent = "Checking Node.js setup...";
+        const result = await window.vaultMesh.nodejsHelper();
+        statusEl.textContent = result.ok
+          ? `OK: ${result.message}`
+          : `ERROR: ${result.message}`;
+        await refreshLogs();
+      };
+
+      document.getElementById("profileMaster").onclick = () =>
+        run("profile-master");
+      document.getElementById("profileWorker").onclick = () =>
+        run("profile-worker");
+      document.getElementById("startMaster").onclick = () =>
+        run("start-master");
+      document.getElementById("bootstrap").onclick = () => run("bootstrap");
+      document.getElementById("bootstrapExport").onclick = () =>
+        run("bootstrap-export");
+      document.getElementById("startWorker").onclick = () =>
+        run("start-worker");
+      document.getElementById("health").onclick = () => run("health");
+      document.getElementById("stopMaster").onclick = () => run("stop-master");
+      document.getElementById("refreshLogs").onclick = refreshLogs;
+
+      refreshLogs();
+    </script>
+  </body>
+</html>

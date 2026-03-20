@@ -1,0 +1,36 @@
+{
+  "name": "vaultmesh-lab-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/main.js",
+  "description": "VaultMesh Lab Desktop Control App",
+  "scripts": {
+    "dev": "electron .",
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "electron-store": "^10.0.0"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.vaultmesh.lab",
+    "productName": "VaultMesh Lab",
+    "files": [
+      "src/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
