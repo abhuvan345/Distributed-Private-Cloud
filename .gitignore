@@ -1,0 +1,50 @@
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Env/secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Node
+node_modules/
+
+# Builds / coverage
+**/dist/
+**/build/
+**/.turbo/
+**/.cache/
+**/.vite/
+**/coverage/
+
+# TypeScript
+*.tsbuildinfo
+
+# Runtime data
+backend/data/
+backend/**/*.db
+backend/**/*.db-*
+backend/**/*.sqlite
+backend/**/*.sqlite-*
+backend/**/*.pem
+backend/**/*.key
+backend/**/*.crt
+
+# Test artifacts
+**/.nyc_output/
+
+# Temporary files
+*.tmp
+*.temp

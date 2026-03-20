@@ -1,0 +1,31 @@
+{
+  "name": "vaultmesh-backend",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev:orchestrator": "tsx watch src/orchestrator/server.ts",
+    "dev:node": "tsx watch src/node/server.ts",
+    "dev:vault": "tsx watch src/vault/server.ts",
+    "lint": "tsc --noEmit",
+    "start:orchestrator": "tsx src/orchestrator/server.ts",
+    "start:node": "tsx src/node/server.ts",
+    "start:vault": "tsx src/vault/server.ts"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "dotenv": "^16.4.7",
+    "fastify": "^5.2.1",
+    "@fastify/cors": "^10.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "undici": "^7.13.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/jsonwebtoken": "^9.0.9",
+    "@types/node": "^22.13.9",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
