@@ -2,6 +2,20 @@
 
 This guide covers the full lab flow from GitHub clone to end-to-end testing.
 
+## Quick Commands
+
+Start full lab test stack:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/one-click-lab-test.ps1
+```
+
+Stop full lab test stack:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/one-click-stop-lab-test.ps1
+```
+
 For deep architecture/deployment notes, see [LAB_IMPLEMENTATION_STEP_BY_STEP.md](LAB_IMPLEMENTATION_STEP_BY_STEP.md).
 For desktop app details, see [desktop-app/README.md](desktop-app/README.md).
 
@@ -54,6 +68,26 @@ Minimum checks:
 ## 5. Master Machine Start Options
 
 Use one of the following methods.
+
+### Option 0: One-Click Full Test (fastest for lab demos)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/one-click-lab-test.ps1
+```
+
+This single command does all of the following:
+
+- Ensures dependencies (backend/frontend/CinemaShield) on first run
+- Starts VaultMesh services (vault, orchestrator, node-a, node-b, frontend)
+- Bootstraps project API key and join code
+- Starts CinemaShield with VaultMesh bridge env values
+- Opens VaultMesh dashboard and CinemaShield producer/theatre pages
+
+To stop everything with one command:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/one-click-stop-lab-test.ps1
+```
 
 ### Option A: Desktop App (recommended)
 
@@ -137,6 +171,14 @@ Core sequence:
 6. POST /api/uploads/:sessionId/complete
 
 ## 10. Stop Services and Cleanup
+
+One-click stop (recommended):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/one-click-stop-lab-test.ps1
+```
+
+Manual stop (advanced):
 
 Default stop:
 

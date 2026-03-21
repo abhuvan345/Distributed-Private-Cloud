@@ -2,6 +2,20 @@
 
 This document explains exactly how to deploy and test VaultMesh in a college computer lab where one system is the master and many systems are worker nodes on the same LAN.
 
+## Quick Commands
+
+Start full lab test stack:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/one-click-lab-test.ps1
+```
+
+Stop full lab test stack:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/one-click-stop-lab-test.ps1
+```
+
 ## 1. Goal
 
 Build a private in-network distributed cloud where:
@@ -49,6 +63,10 @@ cd backend
 npm install
 cd ..\frontend
 npm install
+cd ..\CinemaShield
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 cd ..
 ```
 
@@ -74,7 +92,21 @@ Minimum required values:
   - VITE_NODE_URL=http://localhost:9001
   - VITE_ADMIN_TOKEN=<same admin token as backend>
 
-### 4.4 Start everything (easy mode)
+### 4.4 Start everything (one-click mode)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/one-click-lab-test.ps1
+```
+
+This single command will:
+
+- Install missing dependencies (backend/frontend/CinemaShield)
+- Start VaultMesh services
+- Bootstrap project API key + join code
+- Start CinemaShield with VaultMesh bridge env values
+- Open browser tabs for VaultMesh + CinemaShield producer/theatre
+
+### 4.5 Start everything (manual mode)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/lab-launcher.ps1
@@ -159,7 +191,38 @@ Steps:
 - Verify workers appear online.
 - Go to topology page and verify cluster map updates.
 
-## 8. External Sender Integration Test
+## 8. External Sender (CinemaShield) Integration Test
+
+CinemaShield is the external sender app in this lab.
+
+If you used one-click mode in section 4.4, CinemaShield is already started.
+
+Manual CinemaShield start (if needed):
+
+```powershell
+cd CinemaShield
+.\.venv\Scripts\Activate.ps1
+$env:VAULTMESH_ENABLED='true'
+$env:VAULTMESH_ORCHESTRATOR_URL='http://127.0.0.1:8081'
+$env:VAULTMESH_PROJECT_API_KEY='<PROJECT_API_KEY>'
+$env:VAULTMESH_TIMEOUT_SEC='60'
+$env:VAULTMESH_MAX_PARALLEL='6'
+cd frontend
+python app.py
+```
+
+Then open:
+
+- http://localhost:5000/producer
+- http://localhost:5000/theatre
+
+Runtime flow to verify:
+
+1. Upload movie in Producer page.
+2. CinemaShield shards + encrypts locally.
+3. CinemaShield pushes encrypted shards to VaultMesh using upload APIs.
+4. In Theatre page, paste decryption key from Producer output.
+5. Theatre retrieves encrypted shards from VaultMesh, decrypts, concatenates, and plays.
 
 Use the Project API key as:
 
@@ -203,6 +266,14 @@ powershell -ExecutionPolicy Bypass -File scripts/lab-launcher.ps1 -Action health
 ```
 
 ### 10.2 Stop lab stack
+
+One-click stop (recommended):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/one-click-stop-lab-test.ps1
+```
+
+Manual stop:
 
 From launcher choose option 4, or run:
 
